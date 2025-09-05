@@ -1,6 +1,6 @@
 import httpStatusCodes from "../utils/http-status-code.js";
 
-export function errorHandler(err, _req, res, _next) {
+export default function errorHandler(err, _req, res, _next) {
   console.error(err);
   if (err.isJoi) {
     return res.status(httpStatusCodes.BAD_REQUEST).json({ error: "Erreur de validation", details: err.message });
