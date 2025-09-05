@@ -1,7 +1,7 @@
 import express from "express";
 import "dotenv/config";
 
-import errorHandler from "./middlewares/errorHandler.js";
+import errorHandler from "./api/middlewares/errorHandler.js";
 
 const app = express();
 const PORT = process.env.PORT;

@@ -1,4 +1,4 @@
-import httpStatusCodes from "../utils/http-status-code.js";
+import httpStatusCodes from "../../utils/http-status-code.js";
 
 export default function errorHandler(err, _req, res, _next) {
   console.error(err);
