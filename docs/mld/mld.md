@@ -34,7 +34,7 @@ comment (
     post_id     -- entier #FK -> post.id
     user_id     -- entier #FK -> user.id
 )
-user (
+app_user (
     id          -- entier auto-incrementé #PK
     email       -- chaîne de caractères (unique)
     password    -- chaîne de caractères
