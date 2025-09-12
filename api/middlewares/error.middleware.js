@@ -4,8 +4,6 @@ import { httpStatusCodes } from "../utils/http-status-code.js";
 export function errorHandler(err, _req, res, _next) {
   console.log(err);
 
-  // is this a validation error?
-  // if err.name is "ValidationError"
   if (err.name === "ValidationError") {
     return res.status(httpStatusCodes.BAD_REQUEST).json({
       error: "Validation error",
