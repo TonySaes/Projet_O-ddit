@@ -5,38 +5,94 @@ import { Theme } from "./theme.model.js";
 import { User } from "./user.model.js";
 import { sequelize } from "./sequelize.client.js";
 
-// Define associations between models
+// Role -> User (Many-to-One)
+// MPD: user.role_id NOT NULL, ON DELETE RESTRICT, ON UPDATE CASCADE
+Role.hasMany(User, {
+  foreignKey: { name: "role_id", allowNull: false },
+  as: "users",
+  onUpdate: "CASCADE",
+  onDelete: "RESTRICT",
+});
+User.belongsTo(Role, {
+  foreignKey: { name: "role_id", allowNull: false },
+  as: "role",
+  onUpdate: "CASCADE",
+  onDelete: "RESTRICT",
+});
 
-// User - Role (Many-to-One)
-Role.hasMany(User, { foreignKey: {name: "role_id", allowNull: false}, as: "users" });
-User.belongsTo(Role, { foreignKey: "role_id", as: "role" });
+// User -> Post (One-to-Many)
+// MPD: post.user_id NULLABLE, ON DELETE SET NULL, ON UPDATE CASCADE
+User.hasMany(Post, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "posts",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
+Post.belongsTo(User, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "author",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
 
-// User - Post (One-to-Many)
-User.hasMany(Post, { foreignKey: {name: "user_id", allowNull: false}, as: "posts" });
-Post.belongsTo(User, { foreignKey: "user_id", as: "author" });
+// User -> Comment (One-to-Many)
+// MPD: comment.user_id NULLABLE, ON DELETE SET NULL, ON UPDATE CASCADE
+User.hasMany(Comment, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "comments",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
+Comment.belongsTo(User, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "author",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
 
-// User - Comment (One-to-Many)
-User.hasMany(Comment, { foreignKey: {name: "user_id", allowNull: false}, as: "comments" });
-Comment.belongsTo(User, { foreignKey: "user_id", as: "author" });
+// User -> Theme (One-to-Many)
+// MPD: theme.user_id NULLABLE, ON DELETE SET NULL, ON UPDATE CASCADE
+User.hasMany(Theme, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "themes",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
+Theme.belongsTo(User, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "user",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
 
-// User - Theme (One-to-Many)
-User.hasMany(Theme, { foreignKey: {name: "user_id", allowNull: false}, as: "themes" });
-Theme.belongsTo(User, { foreignKey: "user_id", as: "user" });
+// Post -> Comment (One-to-Many)
+// MPD: comment.post_id NOT NULL, ON DELETE CASCADE, ON UPDATE CASCADE
+Post.hasMany(Comment, {
+  foreignKey: { name: "post_id", allowNull: false },
+  as: "comments",
+  onUpdate: "CASCADE",
+  onDelete: "CASCADE",
+});
+Comment.belongsTo(Post, {
+  foreignKey: { name: "post_id", allowNull: false },
+  as: "post",
+  onUpdate: "CASCADE",
+  onDelete: "CASCADE",
+});
 
-// Post - Comment (One-to-Many)
-Post.hasMany(Comment, { foreignKey: {name: "post_id", allowNull: false}, as: "comments" });
-Comment.belongsTo(Post, { foreignKey: "post_id", as: "post" });
+// Theme -> Post (One-to-Many)
+// MPD: post.theme_id NULLABLE, ON DELETE CASCADE, ON UPDATE CASCADE
+Theme.hasMany(Post, {
+  foreignKey: { name: "theme_id", allowNull: false },
+  as: "posts",
+  onUpdate: "CASCADE",
+  onDelete: "CASCADE",
+});
+Post.belongsTo(Theme, {
+  foreignKey: { name: "theme_id", allowNull: false },
+  as: "theme",
+  onUpdate: "CASCADE",
+  onDelete: "CASCADE",
+});
 
-// Theme - Post (One-to-Many)
-Theme.hasMany(Post, { foreignKey: {name: "theme_id", allowNull: false}, as: "posts" });
-Post.belongsTo(Theme, { foreignKey: "theme_id", as: "theme" });
-
-// Export models and sequelize instance
-export {
-  sequelize,
-  User,
-  Role,
-  Post,
-  Comment,
-  Theme
-};
+export { sequelize, User, Role, Post, Comment, Theme };
