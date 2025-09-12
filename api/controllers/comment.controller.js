@@ -5,7 +5,7 @@ import { httpStatusCodes } from "../utils/http-status-code.js";
 import { createCommentSchema, updateCommentSchema } from "../schemas/index.js";
 
 export const commentController = {
-
+    
   // Method to create a new comment
   async createComment(req, res) {
     const commentData = Joi.attempt(req.body, createCommentSchema);
@@ -17,7 +17,7 @@ export const commentController = {
     const newComment = await Comment.create({ ...commentData, user_id: userId });
     res.status(httpStatusCodes.CREATED).json({ message: "Comment created successfully", comment: newComment });
   },
-
+    
   // Method to delete a comment by id
   async deleteCommentById(req, res) {
     const { id } = req.params;
@@ -36,15 +36,15 @@ export const commentController = {
       include: [{ 
         model: User,
         as: "author",
-        attributes: ["id", "username"] 
+        attributes: ["username"] 
       }, { 
         model: Post,
         as: "post",
-        attributes: ["id", "content"],
+        attributes: ["content"],
         include: {
           model: Theme,
           as: "theme",
-          attributes: ["id", "name"]
+          attributes: ["name"]
         }
       }]
     });
@@ -59,15 +59,15 @@ export const commentController = {
       include: [{ 
         model: User,
         as: "author",
-        attributes: ["id", "username"] 
+        attributes: ["username"] 
       }, { 
         model: Post,
         as: "post",
-        attributes: ["id", "content"],
+        attributes: ["content"],
         include: {
           model: Theme,
           as: "theme",
-          attributes: ["id", "name"]
+          attributes: ["name"]
         }
       }]
     });
@@ -77,22 +77,37 @@ export const commentController = {
     res.status(httpStatusCodes.OK).json({ comment });
   },
 
-  // Method to update a comment by id
-  async updateCommentById(req, res) {
-    const { id } = req.params;
-    const commentData = Joi.attempt(req.body, updateCommentSchema);
-    const userId = req.user.id;
-    commentData.user_id = userId;
-    const comment = await Comment.findOne({ where: { id } });
-    if (!comment) {
-      throw new NotFoundError("Comment not found");
-    }
-    // Check if the comment belongs to the user or if the user is a moderator/admin
-    if (comment.user_id !== userId && (req.user.role !== "admin" && req.user.role !== "moderator")) {
-      throw new BadRequestError("You do not have permission to update this comment");
-    }
-    await comment.update(commentData);
-    res.status(httpStatusCodes.OK).json({ message: "Comment updated successfully", comment });
+  // Method to get all comments with pagination
+  async getCommentsByPage(req, res) {
+    const { page } = req.params;
+    const limit = 10; // Number of comments per page
+    const offset = (page - 1) * limit;
+    const { count, rows: comments } = await Comment.findAndCountAll({
+      limit,
+      offset,
+      order: [["created_at", "DESC"]],
+      include: [{ 
+        model: User,
+        as: "author",
+        attributes: ["username"] 
+      }, { 
+        model: Post,
+        as: "post",
+        attributes: ["content"],
+        include: {
+          model: Theme,
+          as: "theme",
+          attributes: ["name"]
+        }
+      }]
+    });
+    const totalPages = Math.ceil(count / limit);
+    res.status(httpStatusCodes.OK).json({ 
+      currentPage: parseInt(page),
+      totalPages,
+      totalComments: count,
+      comments 
+    });
   },
 
   // Method to get all comments by post id
@@ -108,15 +123,15 @@ export const commentController = {
       include: [{ 
         model: User,
         as: "author",
-        attributes: ["id", "username"] 
+        attributes: ["username"] 
       }, { 
         model: Post,
         as: "post",
-        attributes: ["id", "content"],
+        attributes: ["content"],
         include: {
           model: Theme,
           as: "theme",
-          attributes: ["id", "name"]
+          attributes: ["name"]
         }
       }]
     });
@@ -136,47 +151,32 @@ export const commentController = {
       include: [{ 
         model: Post,
         as: "post",
-        attributes: ["id", "content"],
+        attributes: ["content"],
         include: {
           model: Theme,
           as: "theme",
-          attributes: ["id", "name"]
+          attributes: ["name"]
         }
       }]
     });
     res.status(httpStatusCodes.OK).json({ comments });
   },
 
-  // Method to get all comments with pagination
-  async getCommentsByPage(req, res) {
-    const { page } = req.params;
-    const limit = 10; // Number of comments per page
-    const offset = (page - 1) * limit;
-    const { count, rows: comments } = await Comment.findAndCountAll({
-      limit,
-      offset,
-      order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["id", "username"] 
-      }, { 
-        model: Post,
-        as: "post",
-        attributes: ["id", "content"],
-        include: {
-          model: Theme,
-          as: "theme",
-          attributes: ["id", "name"]
-        }
-      }]
-    });
-    const totalPages = Math.ceil(count / limit);
-    res.status(httpStatusCodes.OK).json({ 
-      currentPage: parseInt(page),
-      totalPages,
-      totalComments: count,
-      comments 
-    });
+  // Method to update a comment by id
+  async updateCommentById(req, res) {
+    const { id } = req.params;
+    const commentData = Joi.attempt(req.body, updateCommentSchema);
+    const userId = req.user.id;
+    commentData.user_id = userId;
+    const comment = await Comment.findOne({ where: { id } });
+    if (!comment) {
+      throw new NotFoundError("Comment not found");
+    }
+    // Check if the comment belongs to the user or if the user is a moderator/admin
+    if (comment.user_id !== userId && (req.user.role !== "admin" && req.user.role !== "moderator")) {
+      throw new BadRequestError("You do not have permission to update this comment");
+    }
+    await comment.update(commentData);
+    res.status(httpStatusCodes.OK).json({ message: "Comment updated successfully", comment });
   },
 };

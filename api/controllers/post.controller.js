@@ -36,11 +36,11 @@ export const postController = {
       include: [{ 
         model: User,
         as: "author", 
-        attributes: ["id", "username"] 
+        attributes: ["username"] 
       }, { 
         model: Theme,
         as: "theme",
-        attributes: ["id", "name"] 
+        attributes: ["name"] 
       }]
     });
     res.status(httpStatusCodes.OK).json({ posts });
@@ -54,11 +54,11 @@ export const postController = {
       include: [{ 
         model: User,
         as: "author",
-        attributes: ["id", "username"] 
+        attributes: ["username"] 
       }, { 
         model: Theme,
         as: "theme",
-        attributes: ["id", "name"] 
+        attributes: ["name"] 
       }]
     });
     if (!post) {
@@ -66,7 +66,81 @@ export const postController = {
     }
     res.status(httpStatusCodes.OK).json({ post });
   },
-
+  
+  // Method to get all posts with pagination
+  async getPostsByPage(req, res) {
+    const { page } = req.params;
+    const limit = 10; // Number of posts per page
+    const offset = (page - 1) * limit;
+    const { count, rows: posts } = await Post.findAndCountAll({
+      limit,
+      offset,
+      order: [["created_at", "DESC"]],
+      include: [{ 
+        model: User,
+        as: "author", 
+        attributes: ["username"] 
+      }, { 
+        model: Theme,
+        as: "theme",
+        attributes: ["name"] 
+      }]
+    });
+    const totalPages = Math.ceil(count / limit);
+    res.status(httpStatusCodes.OK).json({ 
+      currentPage: parseInt(page),
+      totalPages,
+      totalPosts: count,
+      posts 
+    });
+  },
+  
+  // Method to get all posts by theme id
+  async getPostsByThemeId(req, res) {
+    const { themeId } = req.params;
+    const theme = await Theme.findOne({ where: { id: themeId } });
+    if (!theme) {
+      throw new NotFoundError("Theme not found");
+    }
+    const posts = await Post.findAll({
+      where: { theme_id: themeId },
+      order: [["created_at", "DESC"]],
+      include: [{ 
+        model: User,
+        as: "author",
+        attributes: ["username"] 
+      }, { 
+        model: Theme,
+        as: "theme",
+        attributes: ["name"] 
+      }]
+    });
+    res.status(httpStatusCodes.OK).json({ posts });
+  },
+  
+  // Method to get all posts by user id
+  async getPostsByUserId(req, res) {
+    const { userId } = req.params;
+    const user = await User.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundError("User not found");
+    }
+    const posts = await Post.findAll({
+      where: { user_id: userId },
+      order: [["created_at", "DESC"]],
+      include: [{ 
+        model: User,
+        as: "author",
+        attributes: ["username"] 
+      }, { 
+        model: Theme,
+        as: "theme",
+        attributes: ["name"] 
+      }]
+    });
+    res.status(httpStatusCodes.OK).json({ posts });
+  },
+  
   // Method to update a post by id
   async updatePostById(req, res) {
     const { id } = req.params;
@@ -84,79 +158,5 @@ export const postController = {
     await post.update(postData);
     res.status(httpStatusCodes.OK).json({ message: "Post updated successfully", post });
   },
-
-  // Method to get all posts by theme id
-  async getPostsByThemeId(req, res) {
-    const { themeId } = req.params;
-    const theme = await Theme.findOne({ where: { id: themeId } });
-    if (!theme) {
-      throw new NotFoundError("Theme not found");
-    }
-    const posts = await Post.findAll({
-      where: { theme_id: themeId },
-      order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["id", "username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["id", "name"] 
-      }]
-    });
-    res.status(httpStatusCodes.OK).json({ posts });
-  },
-
-  // Method to get all posts by user id
-  async getPostsByUserId(req, res) {
-    const { userId } = req.params;
-    const user = await User.findOne({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundError("User not found");
-    }
-    const posts = await Post.findAll({
-      where: { user_id: userId },
-      order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["id", "username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["id", "name"] 
-      }]
-    });
-    res.status(httpStatusCodes.OK).json({ posts });
-  },
-
-  // Method to get all posts with pagination
-  async getPostsByPage(req, res) {
-    const { page } = req.params;
-    const limit = 10; // Number of posts per page
-    const offset = (page - 1) * limit;
-    const { count, rows: posts } = await Post.findAndCountAll({
-      limit,
-      offset,
-      order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author", 
-        attributes: ["id", "username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["id", "name"] 
-      }]
-    });
-    const totalPages = Math.ceil(count / limit);
-    res.status(httpStatusCodes.OK).json({ 
-      currentPage: parseInt(page),
-      totalPages,
-      totalPosts: count,
-      posts 
-    });
-  },
-    
+  
 };

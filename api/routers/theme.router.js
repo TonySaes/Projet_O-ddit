@@ -5,6 +5,9 @@ import { checkId } from "../middlewares/check-id.middleware.js";
 
 export const themeRouter = Router();
 
+
+// Route to get all themes, posts, and comments
+themeRouter.get("/expand", authenticate, isAllowed("user"), themeController.getAllThemesWithPostsAndComments);
 // Route to get all themes
 themeRouter.get("/", authenticate, isAllowed("user"), themeController.getAllThemes);
 // Route to create a new theme

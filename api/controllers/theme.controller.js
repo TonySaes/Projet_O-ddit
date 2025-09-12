@@ -1,5 +1,5 @@
 import Joi from "joi";
-import { Theme } from "../models/index.js";
+import { Theme, Post, Comment, User } from "../models/index.js";
 import { BadRequestError, NotFoundError } from "../utils/errors.js";
 import { httpStatusCodes } from "../utils/http-status-code.js";
 import { createThemeSchema, updateThemeSchema } from "../schemas/index.js";
@@ -35,7 +35,33 @@ export const themeController = {
     const themes = await Theme.findAll({ order: [["name", "ASC"]] });
     res.status(httpStatusCodes.OK).json({ themes });
   },
-  
+
+  // Method to get all themes with their posts and comments
+  async getAllThemesWithPostsAndComments(req, res) {
+    const themes = await Theme.findAll({
+      order: [["name", "ASC"]],
+      attributes: ["name", "description", "created_at"],
+      include: {
+        model: Post,
+        as: "posts",
+        order: [["created_at", "DESC"]],
+        attributes: ["content", "created_at"],
+        include: {
+          model: Comment,
+          as: "comments",
+          order: [["created_at", "DESC"]],
+          attributes: ["content", "created_at"],
+          include: {
+            model: User,
+            as: "author",
+            attributes: ["username"]
+          }
+        }
+      }
+    });
+    res.status(httpStatusCodes.OK).json({ themes });
+  },
+
   // Method to get a theme by id
   async getThemeById(req, res) {
     const { id } = req.params;
