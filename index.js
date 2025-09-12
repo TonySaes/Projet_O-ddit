@@ -2,8 +2,8 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import {  xss } from "express-xss-sanitizer";
-import { apiRouter } from "./routers/index.js";
-import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js";
+import { apiRouter } from "./api/routers/index.js";
+import { errorHandler, notFoundHandler } from "./api/middlewares/error.middleware.js";
 
 // API port
 const port = process.env.PORT || 3000;
