@@ -19,9 +19,9 @@ export function authenticate (req, res, next) {
   next();
 }
 
-// middleware to authorize admin users
+// middleware to authorize admin users or specific users
 
-export function isAllowed (requiredRole) {
+export function isAllowed (role) {
   return async (req, res, next) => {
     const user = await User.findOne({ 
       where: { username: req.user.username }, 
@@ -33,12 +33,12 @@ export function isAllowed (requiredRole) {
     if (!user) {
       throw new ForbiddenError("User not found");
     }
-    if (user.role.name === "admin") {
+    if (user.role.name === role) {
       return next();
     }
-    if (user.role.name !== requiredRole) {
-      throw new ForbiddenError("Access denied");
+    if (user.id === parseInt(req.params.id, 10)) {
+      return next();
     }
-    next();
+    throw new ForbiddenError("Access denied");
   };
 }
