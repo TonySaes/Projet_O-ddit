@@ -1,3 +1,5 @@
+import { httpStatusCodes } from "./http-status-code.js";
+
 // we want to build a custom error class: HttpError
 export class HttpError extends Error {
   constructor(message, statusCode) {
@@ -7,7 +9,6 @@ export class HttpError extends Error {
   }
 }
 
-import { httpStatusCodes } from "./http-status-code.js";
 
 // examples of custom errors inherited from HttpError
 // the advantage is to pre-define the statusCode and have a default generic message

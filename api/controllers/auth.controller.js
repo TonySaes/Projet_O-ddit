@@ -85,8 +85,8 @@ export const authController = {
     }
   
     // Generate the JWT token
-    const token = jwt.sign({ username: user.username, role: user.role.name }, process.env.JWT_SECRET, { expiresIn: "1h" });
-  
+    const token = jwt.sign({ username: user.username, role: user.role.name, id: user.id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
     // Authenticate the user
     res.status(httpStatusCodes.OK).json({ message: "Connection successful", token, user: { id: user.id, username: user.username, role: user.role.name } });
   },

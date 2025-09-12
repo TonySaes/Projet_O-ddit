@@ -1,7 +1,7 @@
-import HttpError from "../utils/errors.js";
-import httpStatusCodes from "../utils/http-status-code.js";
+import { HttpError } from "../utils/errors.js";
+import { httpStatusCodes } from "../utils/http-status-code.js";
 
-export default function checkId(req, res, next) {
+export function checkId(req, res, next) {
   const id = parseInt(req.params.id, 10);
 
   if (id <= 0 || isNaN(id)) {
