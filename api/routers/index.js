@@ -3,7 +3,7 @@ import { authenticate } from "../middlewares/auth.middleware.js";
 import { authRouter } from "./auth.router.js";
 import { themeRouter } from "./theme.router.js";
 import { postRouter } from "./post.router.js";
-// import { commentRouter } from "./comment.router.js";
+import { commentRouter } from "./comment.router.js";
 
 export const apiRouter = Router();
 
@@ -27,4 +27,4 @@ apiRouter.use(authenticate);
 
 apiRouter.use("/themes", themeRouter);
 apiRouter.use("/posts", postRouter);
-// apiRouter.use("/comments", commentRouter);
+apiRouter.use("/comments", commentRouter);

@@ -12,9 +12,9 @@ postRouter.post("/", authenticate, isAllowed("user"), postController.createPost)
 // Route to get a post by id
 postRouter.get("/:id", authenticate, checkId, isAllowed("user"), postController.getPostById);
 // Route to update a post by id
-postRouter.patch("/:id", authenticate, checkId, isAllowed("user"), postController.updatePostById);
+postRouter.patch("/:id", authenticate, checkId, isAllowed("moderator"), postController.updatePostById);
 // Route to delete a post by id
-postRouter.delete("/:id", authenticate, checkId, isAllowed("user"), postController.deletePostById);
+postRouter.delete("/:id", authenticate, checkId, isAllowed("admin"), postController.deletePostById);
 // Route to get all posts by theme id
 postRouter.get("/themes/:themeId", authenticate, checkId, isAllowed("user"), postController.getPostsByThemeId);
 // Route to get all posts by user id

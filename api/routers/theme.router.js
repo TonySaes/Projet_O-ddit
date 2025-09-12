@@ -12,6 +12,6 @@ themeRouter.post("/", authenticate, isAllowed("user"), themeController.createThe
 // Route to get a theme by id
 themeRouter.get("/:id", authenticate, checkId, isAllowed("user"), themeController.getThemeById);
 // Route to update a theme by id
-themeRouter.patch("/:id", authenticate, checkId, isAllowed("admin"),  themeController.updateThemeById);
+themeRouter.patch("/:id", authenticate, checkId, isAllowed("moderator"),  themeController.updateThemeById);
 // Route to delete a theme by id
 themeRouter.delete("/:id", authenticate, checkId, isAllowed("admin"), themeController.deleteThemeById);

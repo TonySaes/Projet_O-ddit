@@ -78,7 +78,7 @@ export const postController = {
       throw new NotFoundError("Post not found");
     }
     // Check if the user is the owner of the post or an admin
-    if (post.user_id !== userId && (req.user.role !== "admin" || req.user.role !== "moderator")) {
+    if (post.user_id !== userId && (req.user.role !== "admin" && req.user.role !== "moderator")) {
       throw new BadRequestError("You do not have permission to update this post");
     }
     await post.update(postData);
