@@ -9,41 +9,33 @@
 ## Version texte
 
 ```
-label (
-    id      -- entier auto-incrementé #PK
-    name    -- chaîne de caractères
-    color   -- chaîne de caractères (format hexadécimal)
-    creator_id  -- entier #FK -> user.id
+comment ( 
+    id, 
+    content, 
+    #post_id, 
+    #user_id
 )
-category (
-    id          -- entier auto-incrementé #PK
-    name        -- chaîne de caractères
-    description -- texte
-    position    -- entier
-    user_id  -- entier #FK -> user.id
+post ( 
+    id, 
+    content, 
+    #user_id, 
+    #theme_id
 )
-post (
-    id          -- entier auto-incrementé #PK
-    content     -- texte
-    user_id     -- entier #FK -> user.id
-    category_id -- entier #FK -> category.id
+role ( 
+    id, 
+    name 
 )
-comment (
-    id          -- entier auto-incrementé #PK
-    content     -- texte
-    post_id     -- entier #FK -> post.id
-    user_id     -- entier #FK -> user.id
+theme ( 
+    id, 
+    name, 
+    description, 
+    #user_id 
 )
-app_user (
-    id          -- entier auto-incrementé #PK
-    email       -- chaîne de caractères (unique)
-    password    -- chaîne de caractères
-    username    -- chaîne de caractères (unique)
-    role        -- chaîne de caractères (valeurs possibles : 'admin', 'moderator', 'user')
-)
-post_label (
-    post_id     -- entier #FK -> post.id
-    label_id    -- entier #FK -> label.id
-    PRIMARY KEY (post_id, label_id)
+user ( 
+    id, 
+    email, 
+    password, 
+    username, 
+    #role_id 
 )
 ```
