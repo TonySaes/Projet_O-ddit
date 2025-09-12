@@ -3,6 +3,7 @@ import { Post } from "./post.model.js";
 import { Role } from "./role.model.js";
 import { Theme } from "./theme.model.js";
 import { User } from "./user.model.js";
+import { Tag } from "./tag.model.js";
 import { sequelize } from "./sequelize.client.js";
 
 // Role -> User (Many-to-One)
@@ -95,4 +96,33 @@ Post.belongsTo(Theme, {
   onDelete: "CASCADE",
 });
 
-export { sequelize, User, Role, Post, Comment, Theme };
+// Tag -> User (Many-to-One)
+User.hasMany(Tag, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "tags",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
+Tag.belongsTo(User, {
+  foreignKey: { name: "user_id", allowNull: true },
+  as: "user",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
+
+// Post -> Tag (Many-to-Many)
+
+Tag.belongsToMany(Post, {
+  through: "post_has_tag",
+  foreignKey: "tag_id",
+  otherKey: "post_id",
+  as: "posts",
+});
+Post.belongsToMany(Tag, {
+  through: "post_has_tag",
+  foreignKey: "post_id",
+  otherKey: "tag_id",
+  as: "tags",
+});
+
+export { sequelize, User, Role, Post, Comment, Tag, Theme };

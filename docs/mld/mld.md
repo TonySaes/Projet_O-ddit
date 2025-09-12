@@ -10,32 +10,43 @@
 
 ```
 comment ( 
-    id, 
-    content, 
-    #post_id, 
-    #user_id
+    id, --entier auto-incrémenté #PK
+    content, --texte
+    #post_id, --entier, #FK
+    #user_id --entier, #FK
 )
 post ( 
-    id, 
-    content, 
-    #user_id, 
-    #theme_id
+    id, --entier auto-incrémenté #PK
+    content, --texte
+    #user_id, --entier, #FK
+    #theme_id --entier, #FK
 )
 role ( 
-    id, 
-    name 
+    id, --entier auto-incrémenté #PK
+    name -- chaîne de caractères
 )
 theme ( 
-    id, 
-    name, 
-    description, 
-    #user_id 
+    id, --entier auto-incrémenté #PK
+    name, -- chaîne de caractères
+    description, -- texte
+    #user_id --entier, #FK
 )
 user ( 
-    id, 
-    email, 
-    password, 
-    username, 
-    #role_id 
+    id, --entier auto-incrémenté #PK
+    email, -- chaîne de caractères
+    password, -- chaîne de caractères
+    username, -- chaîne de caractères
+    #role_id --entier, #FK
+)
+label ( 
+    id, --entier auto-incrémenté #PK
+    name, -- chaîne de caractères
+    color, -- chaîne de caractères (couleur au format héxadécimal)
+    #user_id --entier, #FK
+)
+post_has_label ( 
+    id, --entier auto-incrémenté #PK
+    #post_id, --entier, #FK
+    #label_id --entier, #FK
 )
 ```

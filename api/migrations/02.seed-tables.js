@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { Comment, Post, Theme, User, Role, sequelize } from "../models/index.js";
+import { Comment, Post, Theme, User, Role, Tag, sequelize } from "../models/index.js";
 import argon2 from "argon2";
 
 // Sample the database
@@ -38,6 +38,11 @@ const post8 = await Post.create({ content: "La productivité est essentielle au 
 const post9 = await Post.create({ content: "Le mode sombre réduit la fatigue oculaire", theme_id: 1, user_id: 1 });
 const post10 = await Post.create({ content: "Les filtres anti-spam sont indispensables", theme_id: 2, user_id: 2 });
 
+// create tags
+const tag1 = await Tag.create({ name: "confort" });
+const tag2 = await Tag.create({ name: "sécurité" });
+const tag3 = await Tag.create({ name: "organisation" });
+
 // create comments
 const comment1 = await Comment.create({ content: "C'est génial!!", post_id: 1, user_id: 1 });
 const comment2 = await Comment.create({ content: "Todo", post_id: 3, user_id: 1 });
@@ -48,6 +53,17 @@ const comment6 = await Comment.create({ content: "Merci pour les conseils", post
 const comment7 = await Comment.create({ content: "Je vais essayer ça", post_id: 4, user_id: 1 });
 const comment8 = await Comment.create({ content: "Bonne idée", post_id: 3, user_id: 2 });
 
+// associate tags with posts
+await post1.addTags([tag1, tag2]);
+await post2.addTags([tag2]);
+await post3.addTags([tag3]);
+await post4.addTags([tag1, tag3]);
+await post5.addTags([tag1]);
+await post6.addTags([tag2]);
+await post7.addTags([tag3]);
+await post8.addTags([tag1, tag2]);
+await post9.addTags([tag1]);
+await post10.addTags([tag2]);
 
 console.log("🎉 Seeding completed successfully");
 await sequelize.close();
