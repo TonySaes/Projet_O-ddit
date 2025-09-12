@@ -17,7 +17,7 @@ export const authController = {
       throw new NotFoundError("User not found");
     }
     await user.destroy();
-    res.status(httpStatusCodes.NO_CONTENT).json({ message: "Utilisateur supprimé avec succès" });
+    res.status(httpStatusCodes.NO_CONTENT).json({ message: "User Deleted" });
   },
 
   // Method to retrieve all users (admin only)
@@ -46,7 +46,7 @@ export const authController = {
       attributes: ["username", "id"]
     });
     if (!user) {
-      throw new NotFoundError("Utilisateur non trouvé");
+      throw new NotFoundError("User not found");
     }
     res.status(httpStatusCodes.OK).json({ user });
   },
@@ -60,7 +60,7 @@ export const authController = {
       attributes: ["username", "id", "email"]
     });
     if (!user) {
-      throw new NotFoundError("Utilisateur non trouvé");
+      throw new NotFoundError("User not found");
     }
     res.status(httpStatusCodes.OK).json({ user });
   },
@@ -75,20 +75,20 @@ export const authController = {
       include: { model: Role, as: "role", attributes: ["name"] }
     });
     if (!user) {
-      throw new NotFoundError("Nom d'utilisateur invalide");
+      throw new NotFoundError("Invalid username");
     }
   
     // Check the password
     const isPasswordValid = await argon2.verify(user.password, password);
     if (!isPasswordValid) {
-      throw new ForbiddenError("Mot de passe invalide");
+      throw new ForbiddenError("Invalid password");
     }
   
     // Generate the JWT token
     const token = jwt.sign({ username: user.username, role: user.role.name }, process.env.JWT_SECRET, { expiresIn: "1h" });
   
     // Authenticate the user
-    res.status(httpStatusCodes.OK).json({ message: "Connexion réussie", token, user: { id: user.id, username: user.username, role: user.role.name } });
+    res.status(httpStatusCodes.OK).json({ message: "Connection successful", token, user: { id: user.id, username: user.username, role: user.role.name } });
   },
 
   // method to register a new user
@@ -100,7 +100,7 @@ export const authController = {
     if (userData.confirmPassword) {
       // check that the passwords match
       if (userPassword !== userConfirmPassword) {
-        throw new BadRequestError("Les mots de passe doivent être identiques");
+        throw new BadRequestError("Passwords must match");
       }
     }
     const hashedPassword = await argon2.hash(userPassword);
@@ -112,7 +112,7 @@ export const authController = {
     });
     console.log(existingUser);
     if (existingUser) {
-      throw new ConflictError("Le nom d'utilisateur est déjà uitilisé");
+      throw new ConflictError("Username is already taken");
     }
     
     // set the default role to "user"
@@ -125,7 +125,7 @@ export const authController = {
     const newUser = await User.create({ username: userData.username, password: hashedPassword, role_id: userRole.id });
     
     // send a success response
-    res.status(httpStatusCodes.CREATED).json({ message: "Utilisateur créé avec succès", username: newUser.username, role: userData.role });
+    res.status(httpStatusCodes.CREATED).json({ message: "User created successfully", username: newUser.username, role: userData.role });
   },
 
   // Method to update a user by id (specific user)
@@ -142,7 +142,7 @@ export const authController = {
     if (userData.username && userData.username !== user.username) {
       const existingUser = await User.findOne({ where: { username: userData.username } });
       if (existingUser) {
-        throw new ConflictError("Le nom d'utilisateur est déjà utilisé");
+        throw new ConflictError("Username is already taken");
       }
       user.username = userData.username;
     }
@@ -150,7 +150,7 @@ export const authController = {
     // If password is being updated, hash the new password
     if (userData.password) {
       if (userData.password !== req.body.confirmPassword) {
-        throw new BadRequestError("Les mots de passe doivent être identiques");
+        throw new BadRequestError("Passwords must match");
       }
       user.password = await argon2.hash(userData.password);
     }
@@ -159,7 +159,7 @@ export const authController = {
     if (userData.role) {
       const userRole = await Role.findOne({ where: { name: userData.role } });
       if (!userRole) {
-        throw new BadRequestError("Rôle invalide");
+        throw new BadRequestError("Invalid role");
       }
       user.role_id = userRole.id;
     }
@@ -167,6 +167,6 @@ export const authController = {
     const updatedUser = await user.save();
     const token = jwt.sign({ username: updatedUser.username, role: updatedUser.role.name }, process.env.JWT_SECRET, { expiresIn: "1h" });
 
-    res.status(httpStatusCodes.OK).json({ message: "Utilisateur mis à jour avec succès", user: { id: updatedUser.id, username: updatedUser.username }, token });
+    res.status(httpStatusCodes.OK).json({ message: "User updated successfully", user: { id: updatedUser.id, username: updatedUser.username }, token });
   }
 };

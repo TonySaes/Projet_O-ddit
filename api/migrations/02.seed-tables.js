@@ -3,7 +3,7 @@ import { Comment, Post, Theme, User, Role, Tag, sequelize } from "../models/inde
 import argon2 from "argon2";
 
 // Sample the database
-console.log("🌱 Seeding des tables...");
+console.log("🌱 seeding tables...");
 
 // create roles
 const role1 = await Role.create({ name: "admin" });

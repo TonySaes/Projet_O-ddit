@@ -3,9 +3,9 @@ import { sequelize } from "../models/index.js";
 async function syncDatabase() {
   try {
     await sequelize.sync({ force: true });
-    console.log("Base de données synchronisée avec succès.");
+    console.log("database synchronized");
   } catch (error) {
-    console.error("Erreur lors de la synchronisation de la base de données :", error);
+    console.error("Error synchronizing database:", error);
   }
   sequelize.close();
 }
