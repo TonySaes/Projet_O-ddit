@@ -1,19 +1,35 @@
-import express from "express";
 import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import {  xss } from "express-xss-sanitizer";
+import { apiRouter } from "./routers/index.js";
+import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js";
 
-import errorHandler from "./api/middlewares/errorHandler.js";
+// API port
+const port = process.env.PORT || 3000;
 
+// create the express application
 const app = express();
-const PORT = process.env.PORT;
 
+// middleware to parse incoming JSON
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Hello, World!");
-});
+// middleware to handle XSS attacks
+app.use(xss());
 
+// middleware to handle CORS
+app.use(cors());
+
+// API router
+app.use("/api", apiRouter);
+
+// error handling middleware
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Running on http://localhost:${PORT}`);
+// middleware to handle not found routes
+app.use(notFoundHandler);
+
+// start the API
+app.listen(port, () => {
+  console.log(`🚀 Okanban is listening on http://localhost:${port}`);
 });
