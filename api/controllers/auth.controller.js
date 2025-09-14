@@ -3,7 +3,7 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 
 import { User, Role } from "../models/index.js";
-import { BadRequestError, ConflictError, NotFoundError, ForbiddenError } from "../utils/errors.js";
+import { BadRequestError, ConflictError, NotFoundError, UnauthorizedError } from "../utils/errors.js";
 import { httpStatusCodes } from "../utils/http-status-code.js";
 import { loginUserSchema, createUserSchema, updateUserSchema } from "../schemas/index.js";
 
@@ -75,17 +75,20 @@ export const authController = {
       include: { model: Role, as: "role", attributes: ["name"] }
     });
     if (!user) {
-      throw new NotFoundError("Invalid username");
+      throw new BadRequestError("This user does not exist");
     }
   
     // Check the password
     const isPasswordValid = await argon2.verify(user.password, password);
     if (!isPasswordValid) {
-      throw new ForbiddenError("Invalid password");
+      throw new BadRequestError("Invalid password");
     }
   
     // Generate the JWT token
     const token = jwt.sign({ username: user.username, role: user.role.name, id: user.id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    if (!token) {
+      throw new UnauthorizedError("Missing or invalid token");
+    }
 
     // Authenticate the user
     res.status(httpStatusCodes.OK).json({ message: "Connection successful", token, user: { id: user.id, username: user.username, role: user.role.name } });

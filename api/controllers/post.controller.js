@@ -1,8 +1,22 @@
 import Joi from "joi";
-import { Post, Theme, User } from "../models/index.js";
+import { Post, Theme, User, Tag } from "../models/index.js";
 import { BadRequestError, NotFoundError } from "../utils/errors.js";
 import { httpStatusCodes } from "../utils/http-status-code.js";
 import { createPostSchema, updatePostSchema } from "../schemas/index.js";
+
+const searchAttributes = [{ 
+  model: User,
+  as: "author", 
+  attributes: ["username"] 
+}, { 
+  model: Theme,
+  as: "theme",
+  attributes: ["name"] 
+}, {
+  model: Tag,
+  as: "tags",
+  attributes: ["name"]
+}];
 
 export const postController = {
 
@@ -33,15 +47,7 @@ export const postController = {
   async getAllPosts(req, res) {
     const posts = await Post.findAll({
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author", 
-        attributes: ["username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["name"] 
-      }]
+      include: searchAttributes
     });
     res.status(httpStatusCodes.OK).json({ posts });
   },
@@ -51,15 +57,7 @@ export const postController = {
     const { id } = req.params;
     const post = await Post.findOne({
       where: { id },
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["name"] 
-      }]
+      include: searchAttributes
     });
     if (!post) {
       throw new NotFoundError("Post not found");
@@ -76,15 +74,7 @@ export const postController = {
       limit,
       offset,
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author", 
-        attributes: ["username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["name"] 
-      }]
+      include: searchAttributes
     });
     const totalPages = Math.ceil(count / limit);
     res.status(httpStatusCodes.OK).json({ 
@@ -105,15 +95,7 @@ export const postController = {
     const posts = await Post.findAll({
       where: { theme_id: themeId },
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["name"] 
-      }]
+      include: searchAttributes
     });
     res.status(httpStatusCodes.OK).json({ posts });
   },
@@ -128,15 +110,7 @@ export const postController = {
     const posts = await Post.findAll({
       where: { user_id: userId },
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Theme,
-        as: "theme",
-        attributes: ["name"] 
-      }]
+      include: searchAttributes
     });
     res.status(httpStatusCodes.OK).json({ posts });
   },

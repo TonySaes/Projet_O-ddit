@@ -4,6 +4,21 @@ import { BadRequestError, NotFoundError } from "../utils/errors.js";
 import { httpStatusCodes } from "../utils/http-status-code.js";
 import { createCommentSchema, updateCommentSchema } from "../schemas/index.js";
 
+const searchAttributes = [{ 
+  model: User,
+  as: "author",
+  attributes: ["username"] 
+}, { 
+  model: Post,
+  as: "post",
+  attributes: ["content"],
+  include: {
+    model: Theme,
+    as: "theme",
+    attributes: ["name"]
+  }
+}];
+
 export const commentController = {
     
   // Method to create a new comment
@@ -33,20 +48,7 @@ export const commentController = {
   async getAllComments(req, res) {
     const comments = await Comment.findAll({
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Post,
-        as: "post",
-        attributes: ["content"],
-        include: {
-          model: Theme,
-          as: "theme",
-          attributes: ["name"]
-        }
-      }]
+      include: searchAttributes
     });
     res.status(httpStatusCodes.OK).json({ comments });
   },
@@ -56,20 +58,7 @@ export const commentController = {
     const { id } = req.params;
     const comment = await Comment.findOne({
       where: { id },
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Post,
-        as: "post",
-        attributes: ["content"],
-        include: {
-          model: Theme,
-          as: "theme",
-          attributes: ["name"]
-        }
-      }]
+      include: searchAttributes
     });
     if (!comment) {
       throw new NotFoundError("Comment not found");
@@ -86,20 +75,7 @@ export const commentController = {
       limit,
       offset,
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Post,
-        as: "post",
-        attributes: ["content"],
-        include: {
-          model: Theme,
-          as: "theme",
-          attributes: ["name"]
-        }
-      }]
+      include: searchAttributes
     });
     const totalPages = Math.ceil(count / limit);
     res.status(httpStatusCodes.OK).json({ 
@@ -120,20 +96,7 @@ export const commentController = {
     const comments = await Comment.findAll({
       where: { post_id: postId },
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: User,
-        as: "author",
-        attributes: ["username"] 
-      }, { 
-        model: Post,
-        as: "post",
-        attributes: ["content"],
-        include: {
-          model: Theme,
-          as: "theme",
-          attributes: ["name"]
-        }
-      }]
+      include: searchAttributes
     });
     res.status(httpStatusCodes.OK).json({ comments });
   },
@@ -148,16 +111,7 @@ export const commentController = {
     const comments = await Comment.findAll({
       where: { user_id: userId },
       order: [["created_at", "DESC"]],
-      include: [{ 
-        model: Post,
-        as: "post",
-        attributes: ["content"],
-        include: {
-          model: Theme,
-          as: "theme",
-          attributes: ["name"]
-        }
-      }]
+      include: searchAttributes
     });
     res.status(httpStatusCodes.OK).json({ comments });
   },
